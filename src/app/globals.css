@@ -622,3 +622,53 @@ html { scroll-padding-top: calc(var(--ky-header-height) + 1rem); }
   .ky-top-link,.ky-kpi,.ky-panel-interactive,.ky-data-table tr,
   .ky-button-primary,.ky-button-secondary { transition: none !important; }
 }
+
+/* ── Refined product presentation ── */
+.ky-import-vinted {
+  background: rgba(36,65,66,.23);
+  border: 1px solid rgba(110,203,191,.25);
+  color: #a7e1d9;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.ky-import-vinted:hover { background: rgba(56,112,107,.24); border-color: rgba(110,203,191,.48); color: #d3fff6; }
+.ky-import-beta { font-size: .59rem; line-height: 1; font-weight: 600; color: #a9cec9; padding: .23rem .32rem; border: 1px solid rgba(110,203,191,.18); border-radius: .3rem; }
+.ky-header-actions > .ky-button-primary { white-space: normal; }
+@media (max-width: 359px) { .ky-import-vinted { gap: .3rem; padding-inline: .5rem; } .ky-import-beta { font-size: .55rem; padding-inline: .2rem; } }
+
+.ky-hero-kicker { display: inline-flex; align-items: center; gap: .55rem; margin-bottom: 1.45rem; color: #e6ca99; font-size: .73rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
+.ky-hero-kicker > span { width: .42rem; height: .42rem; border-radius: 50%; background: #e9c88f; box-shadow: 0 0 0 4px rgba(233,200,143,.10); }
+.ky-hero .ky-hero-title { font-size: clamp(2.35rem, 5vw, 3.65rem); font-weight: 600; line-height: 1.07; letter-spacing: -.055em; }
+.ky-hero-highlight { color: #efcf97; background: linear-gradient(110deg,#f9e4bd 4%,#eac58b 62%,#bd9b68); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: .07em; }
+.ky-proof-stage { position: relative; min-width: 0; padding: 1rem .5rem 1.25rem; isolation: isolate; }
+.ky-proof-orbit { position: absolute; z-index: -1; inset: -5% -5%; border-radius: 50%; background: radial-gradient(ellipse at 75% 26%,rgba(108,150,187,.17),transparent 62%), radial-gradient(ellipse at 20% 75%,rgba(231,188,121,.12),transparent 65%); filter: blur(26px); pointer-events: none; }
+.ky-proof-window { position: relative; border: 1px solid rgba(189,211,235,.20); border-radius: 1.25rem; background: linear-gradient(150deg,#1c2834 0%,#121a24 82%); box-shadow: 0 28px 75px -24px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06); overflow: hidden; }
+.ky-proof-window-header { display: flex; padding: .85rem 1.15rem; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(189,211,235,.11); background: rgba(255,255,255,.018); }
+.ky-proof-example { display: inline-flex; align-items: center; gap: .4rem; font-size: .66rem; color: #becbd7; }
+.ky-proof-example > span { width: 6px; height: 6px; background: #a4b8cb; border-radius: 50%; }
+.ky-proof-content { padding: clamp(1rem, 3vw, 1.5rem); }
+.ky-proof-tag { color: #c9d5e0; font-size: .67rem; padding: .3rem .55rem; border-radius: 999px; border: 1px solid rgba(189,211,235,.14); background: rgba(255,255,255,.028); }
+.ky-proof-metric { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem; padding-block: 1.35rem; }
+.ky-proof-breakdown { padding: 1rem; border: 1px solid rgba(189,211,235,.11); border-radius: .8rem; background: rgba(8,15,23,.32); }
+.ky-proof-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.2rem; }
+.ky-proof-float { display: none; align-items: center; gap: .65rem; position: absolute; bottom: -.5rem; right: -.25rem; padding: .8rem 1rem; border: 1px solid rgba(189,211,235,.19); border-radius: .85rem; background: rgba(23,34,45,.96); box-shadow: 0 12px 30px -12px rgba(0,0,0,.65); backdrop-filter: blur(14px); }
+.ky-proof-check { display: flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 50%; background: rgba(110,231,183,.12); color: #a7f3d0; flex-shrink: 0; }
+@media (min-width: 640px) { .ky-proof-stage { padding: 1rem .5rem 2rem; } .ky-proof-float { display: flex; } }
+@media (max-width: 359px) { .ky-proof-metric { flex-wrap: wrap; align-items: flex-start; } .ky-proof-metric > div:last-child { text-align: left; } }
+.ky-eyebrow { font-size: .7rem; font-weight: 600; letter-spacing: .085em; text-transform: uppercase; color: #c8b38f; }
+.ky-pain-strip { padding: 1.25rem clamp(1rem,3vw,2rem); border-block: 1px solid rgba(172,190,211,.13); }
+.ky-pain-item { display: flex; gap: .65rem; align-items: start; padding: .7rem 0; color: #c7d0dd; font-size: .9rem; line-height: 1.5; }
+.ky-pain-item > span { color: #b6a382; font-size: .7rem; font-weight: 600; margin-top: .2rem; font-variant-numeric: tabular-nums; }
+.ky-feature-tile { min-width: 0; padding: clamp(1.1rem,2.4vw,1.55rem); border: 1px solid rgba(172,190,211,.13); border-radius: 1rem; background: linear-gradient(145deg,rgba(255,255,255,.026),transparent 70%),#151d27; transition: background .2s ease,border-color .2s ease; }
+.ky-feature-tile:hover { background-color: #1b2531; border-color: rgba(233,200,143,.25); }
+.ky-feature-icon { display: inline-flex; color: #edcc98; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: .65rem; background: rgba(233,200,143,.07); }
+.ky-feature-number { color: #a1afc0; font-size: .7rem; font-variant-numeric: tabular-nums; }
+.ky-result-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; margin-top: .75rem; border: 1px solid rgba(172,190,211,.12); border-radius: .9rem; background: rgba(28,38,49,.46); }
+@media (prefers-reduced-motion: reduce) { .ky-feature-tile,.ky-import-vinted { transition: none; } }
+
+.ky-analysis-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 1rem 0 .25rem; border-top: 1px solid var(--ky-border); }
+.ky-stock-value { background: linear-gradient(110deg,rgba(233,200,143,.045),transparent 80%),var(--ky-panel); }
+.ky-page .ky-kpi :where(.font-display) { overflow-wrap: anywhere; }
+/* Affordances des tableaux lisibles, sans surcharger les lignes. */
+.ky-data-table :where(thead) { background: #19232d; }
+.ky-data-table :where(th) { font-weight: 550; letter-spacing: .015em; }
+.ky-data-table :where(tbody tr:hover) { background-color: rgba(209,224,241,.034); }

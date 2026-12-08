@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
 
-test("le bouton Vinted Bêta est prominent et identique pour achats et ventes", () => {
+test("l’import Vinted est une action secondaire compacte à côté de l’ajout manuel", () => {
   const cta = read("src/components/vinted/VintedImportCTA.tsx");
   for (const page of [
     "src/components/achats/AchatsHeader.tsx",
@@ -13,18 +13,17 @@ test("le bouton Vinted Bêta est prominent et identique pour achats et ventes", 
   ]) {
     const source = read(page);
     assert.match(source, /import VintedImportCTA from/);
+    assert.match(source, /ky-header-actions flex w-full flex-wrap items-stretch gap-2/);
     assert.match(source, /<VintedImportCTA \/>/);
-    assert.match(source, /sm:flex-row sm:items-stretch/);
+    assert.match(source, /ky-button-primary inline-flex min-h-11 flex-1/);
     assert.match(source, /Ajouter un(?:e)? (?:vente|achat)/);
   }
   assert.match(cta, /href="\/import-vinted"/);
   assert.match(cta, /Importer Vinted/);
-  assert.match(cta, /Testez avec un email/);
   assert.match(cta, /Bêta/);
   assert.match(cta, /aria-label="Fonctionnalité en bêta"/);
-  assert.match(cta, /bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-300/);
-  assert.match(cta, /min-h-\[60px\] w-full/);
-  assert.match(cta, /sm:w-auto/);
+  assert.match(cta, /ky-import-vinted inline-flex min-h-11 shrink-0/);
+  assert.doesNotMatch(cta, /bg-gradient-to-r|min-h-\[60px\]/);
   assert.match(cta, /focus-visible:outline/);
 });
 

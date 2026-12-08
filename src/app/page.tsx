@@ -141,17 +141,17 @@ export default async function HomePage() {
 
 function HeroSection({ user }: { user: boolean }) {
   return (
-    <section className="ky-hero relative pt-2 sm:pt-6 pb-16 sm:pb-24">
+    <section className="ky-hero relative pt-5 sm:pt-10 pb-16 sm:pb-24">
       <GridFade className="h-[560px]" />
 
-      <div className="flex flex-col lg:flex-row lg:items-center lg:gap-16 lg:justify-between">
-        <div className="flex flex-col items-center text-center lg:items-start lg:text-left lg:max-w-[500px]">
+      <div className="ky-hero-grid grid items-center gap-8 lg:grid-cols-[1.05fr_minmax(0,.95fr)] lg:gap-10">
+        <div className="min-w-0 flex flex-col items-center text-center lg:items-start lg:text-left">
           <Reveal delay={0} className="w-full">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold text-white tracking-tight leading-[1.12] mb-4">
+            <div className="ky-hero-kicker"><span aria-hidden="true" /> Gestion de l&apos;achat-revente</div>
+            <h1 className="font-display ky-hero-title text-white mb-5">
               Tu fais de l&apos;achat-revente&nbsp;?{" "}
               <span
-                className="block bg-clip-text text-transparent pb-2"
-                style={{ backgroundImage: "linear-gradient(135deg, #fcd34d 0%, #f59e0b 45%, #d97706 100%)" }}
+                className="ky-hero-highlight block"
               >
                 Tu sais vraiment ce que tu gagnes&nbsp;?
               </span>
@@ -166,7 +166,7 @@ function HeroSection({ user }: { user: boolean }) {
               {user ? (
                 <Link
                   href="/dashboard"
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl px-8 py-4 bg-amber-500 text-neutral-950 text-sm font-bold hover:bg-amber-400 hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 shadow-xl shadow-amber-500/20"
+                  className="ky-button-primary group inline-flex items-center justify-center gap-2 rounded-xl px-8 py-4 text-sm font-bold hover:bg-amber-400 hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 shadow-xl shadow-amber-500/20"
                 >
                   Accéder à mon espace
                   <ArrowIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -176,7 +176,7 @@ function HeroSection({ user }: { user: boolean }) {
               )}
               <Link
                 href="/abonnements"
-                className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-4 bg-neutral-900/60 text-neutral-200 text-sm font-semibold border border-neutral-700/60 hover:border-neutral-600 hover:bg-neutral-900 transition-all duration-200"
+                className="ky-button-secondary inline-flex items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-semibold transition-colors duration-200"
               >
                 Voir les tarifs
               </Link>
@@ -186,7 +186,7 @@ function HeroSection({ user }: { user: boolean }) {
               Sans carte bancaire · Données exportables · Développé par Kartium TCG
             </p>
 
-            <p className="mt-4 text-[11px] text-amber-500/70 font-semibold uppercase tracking-widest">
+            <p className="mt-4 text-xs text-[#e2c89b] font-medium">
               TVA sur marge · Factures PDF · Export Excel
             </p>
           </Reveal>
@@ -195,7 +195,7 @@ function HeroSection({ user }: { user: boolean }) {
         <Reveal
           delay={150}
           direction="right"
-          className="relative mt-12 lg:mt-0 w-full max-w-sm sm:max-w-md mx-auto lg:mx-0 lg:max-w-[440px] flex-shrink-0"
+          className="relative w-full max-w-lg mx-auto lg:max-w-none min-w-0"
         >
           <ProductProofPanel />
         </Reveal>
@@ -207,83 +207,57 @@ function HeroSection({ user }: { user: boolean }) {
 // Panneau produit : rentabilité réelle d'une vente en TVA sur marge —
 // mêmes formules que le calcul marge de l'app (pas un dashboard générique).
 function ProductProofPanel() {
+  const values = [
+    { label: "Prix d’achat", value: "21,00 €", color: "bg-slate-400", width: "70.23%" },
+    { label: "TVA sur marge", value: "1,54 €", color: "bg-sky-300", width: "5.15%" },
+    { label: "Marge nette", value: "7,36 €", color: "bg-emerald-300", width: "24.62%" },
+  ];
   return (
-    <div className="relative pb-6 pr-4 sm:pb-8 sm:pr-6">
-      <div
-        className="absolute -inset-6 rounded-[2rem] opacity-40 blur-2xl pointer-events-none"
-        style={{ background: "radial-gradient(ellipse, rgba(245,158,11,0.22) 0%, transparent 70%)" }}
-      />
-
-      <div
-        className="relative rounded-2xl overflow-hidden border shadow-2xl shadow-black/60"
-        style={{
-          background: "linear-gradient(160deg, #101012 0%, #0a0a0b 100%)",
-          borderColor: "rgba(245,158,11,0.2)",
-          boxShadow: "0 0 0 1px rgba(245,158,11,0.08), 0 30px 70px rgba(0,0,0,0.7)",
-        }}
-      >
-        <div className="h-0.5 w-full bg-gradient-to-r from-amber-500 via-amber-400/70 to-transparent" />
-
-        <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800/60">
-          <div className="flex items-center gap-2.5">
-            <div
-              className="h-6 w-6 rounded-md flex items-center justify-center flex-shrink-0"
-              style={{ background: "linear-gradient(135deg, #fbbf24 0%, #d97706 100%)" }}
-            >
-              <span className="text-[10px] font-black text-neutral-950">K</span>
+    <div className="ky-proof-stage">
+      <div aria-hidden="true" className="ky-proof-orbit" />
+      <div className="ky-proof-window">
+        <div className="ky-proof-window-header">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <img src="/brand/kyrivo-mark-2026.png" alt="" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" />
+            <span className="font-semibold text-sm text-white">Kyrivo</span>
+            <span className="hidden sm:inline text-xs text-slate-400">/ Rentabilité</span>
+          </div>
+          <span className="ky-proof-example"><span aria-hidden="true" /> Exemple</span>
+        </div>
+        <div className="ky-proof-content">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium text-slate-300">Rentabilité d&apos;une vente</p>
+            <span className="ky-proof-tag">TVA sur marge</span>
+          </div>
+          <div className="ky-proof-metric">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-400 mb-1.5">Marge nette</p>
+              <p className="font-display text-[2.4rem] sm:text-[3.1rem] font-semibold leading-none tracking-[-.05em] text-emerald-300 tabular-nums">7,36 €</p>
             </div>
-            <span className="text-sm font-bold text-white">Rentabilité d&apos;une vente</span>
+            <div className="text-right shrink-0">
+              <p className="text-xs text-slate-400 mb-1.5">Prix de vente</p>
+              <p className="font-display text-xl sm:text-2xl font-semibold text-slate-100 tabular-nums">29,90 €</p>
+            </div>
           </div>
-          <span className="rounded-full border border-neutral-700 bg-neutral-900/80 px-2 py-0.5 text-[10px] font-semibold text-neutral-400">
-            TVA sur marge
-          </span>
-        </div>
-
-        <div className="px-5 py-4 grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Achat</p>
-            <p className="text-lg font-bold text-neutral-200 tabular-nums">21,00 €</p>
+          <div className="ky-proof-breakdown">
+            <p className="mb-3 text-xs font-medium text-slate-300">Répartition du prix de vente</p>
+            <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+              {values.map(item => <span key={item.label} className={item.color} style={{ width: item.width }} />)}
+            </div>
+            <div className="mt-4 space-y-3">
+              {values.map(item => <div key={item.label} className="flex items-center justify-between gap-3 text-sm">
+                <span className="flex items-center gap-2 text-slate-300"><span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${item.color}`} />{item.label}</span>
+                <span className="font-medium tabular-nums text-slate-100">{item.value}</span>
+              </div>)}
+            </div>
           </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Vente</p>
-            <p className="text-lg font-bold text-neutral-200 tabular-nums">29,90 €</p>
+          <div className="ky-proof-footer">
+            <div><p className="text-xs text-slate-400">Stock restant</p><p className="mt-1 text-sm font-medium text-slate-100">3 articles</p></div>
+            <div><p className="text-xs text-slate-400">Documents</p><p className="mt-1 text-sm font-medium text-slate-100">PDF · Excel</p></div>
           </div>
-        </div>
-
-        <div className="mx-5 h-px bg-neutral-800/60" />
-
-        <div className="px-5 py-4 flex items-center justify-between">
-          <span className="text-sm text-neutral-400">TVA sur marge</span>
-          <span className="text-sm font-semibold text-cyan-400 tabular-nums">1,54 €</span>
-        </div>
-
-        <div className="mx-5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 flex items-center justify-between">
-          <span className="text-sm font-semibold text-emerald-300">Marge nette</span>
-          <span className="text-xl font-bold text-emerald-400 tabular-nums">7,36 €</span>
-        </div>
-
-        <div className="px-5 py-4 flex items-center justify-between">
-          <span className="text-[11px] text-neutral-500">Stock restant</span>
-          <span className="text-[11px] text-neutral-300 font-medium">3 articles</span>
-        </div>
-
-        <div className="border-t border-neutral-800/60 px-5 py-3 flex items-center justify-between text-[11px] text-neutral-500">
-          <span>Facture PDF prête</span>
-          <span>Export Excel inclus</span>
         </div>
       </div>
-
-      {/* Carte flottante secondaire — profondeur visuelle */}
-      <div
-        className="hidden sm:flex absolute -bottom-2 -left-6 items-center gap-2.5 rounded-xl border border-neutral-800 bg-neutral-950/95 backdrop-blur-sm px-4 py-3 shadow-xl shadow-black/50"
-        style={{ borderColor: "rgba(245,158,11,0.2)" }}
-      >
-        <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 text-xs">✓</span>
-        <div className="leading-tight">
-          <p className="text-[11px] font-semibold text-white">Marge calculée</p>
-          <p className="text-[10px] text-neutral-500">Stock &amp; TVA mis à jour</p>
-        </div>
-      </div>
+      <div className="ky-proof-float"><span aria-hidden="true" className="ky-proof-check">✓</span><div><p className="font-medium text-sm text-white">Marge calculée</p><p className="text-xs text-slate-400">Stock &amp; TVA mis à jour</p></div></div>
     </div>
   );
 }
@@ -301,25 +275,14 @@ function PainSection() {
 
   return (
     <Reveal delay={0}>
-      <section className="mb-20">
-        <div className="max-w-2xl mx-auto rounded-2xl overflow-hidden border border-red-500/15 bg-gradient-to-b from-red-500/[0.05] to-neutral-900/20">
-          <div className="px-6 py-8 sm:px-10 sm:py-10">
-            <p className="text-[11px] font-semibold text-red-400/80 uppercase tracking-widest mb-5">
-              Avant Kyrivo
-            </p>
-            <ul className="space-y-4">
-              {pains.map((pain) => (
-                <li key={pain} className="flex items-start gap-3">
-                  <span className="mt-2 h-1.5 w-1.5 rounded-full bg-red-400/70 flex-shrink-0" />
-                  <span className="text-lg sm:text-xl text-neutral-200 font-medium leading-snug">{pain}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="border-t border-neutral-800/60 bg-neutral-950/40 px-6 py-4 sm:px-10 text-center">
-            <span className="text-sm font-semibold text-amber-400">→ Avec Kyrivo, tout ça devient clair.</span>
-          </div>
+      <section className="ky-pain-strip mb-20">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="ky-eyebrow">Avant Kyrivo</p>
+          <p className="text-sm font-medium text-[#ecd3a4]">Avec Kyrivo, tout ça devient clair.</p>
         </div>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+          {pains.map((pain, i) => <li key={pain} className="ky-pain-item"><span aria-hidden="true">0{i+1}</span><p>{pain}</p></li>)}
+        </ul>
       </section>
     </Reveal>
   );
@@ -344,27 +307,14 @@ function FeatureSystemSection() {
       <section className="mb-24">
         <SectionHeader label="Ce que Kyrivo fait" title="Un seul outil, du premier achat à l'export comptable" />
 
-        <div className="ky-panel relative mt-10 rounded-2xl border border-neutral-800 bg-neutral-900/30 overflow-hidden">
-          <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-500/30 to-transparent" />
-
-          <div className="p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-10 items-start">
-            <ul className="divide-y divide-neutral-800/60">
-              {MODULES.map((m) => (
-                <li key={m.title} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-                  <span className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
-                    {m.icon}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-white">{m.title}</p>
-                    <p className="mt-0.5 text-sm text-neutral-400 leading-relaxed">{m.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            <ResultPanel />
-          </div>
+        <div className="ky-feature-grid mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {MODULES.map((m, i) => <article key={m.title} className="ky-feature-tile">
+            <div className="flex items-center justify-between"><span className="ky-feature-icon">{m.icon}</span><span className="ky-feature-number">0{i+1}</span></div>
+            <h3 className="mt-5 text-lg font-semibold text-white tracking-tight">{m.title}</h3>
+            <p className="mt-2 text-sm text-slate-400 leading-relaxed">{m.description}</p>
+          </article>)}
         </div>
+        <ResultPanel />
       </section>
     </Reveal>
   );
@@ -372,21 +322,11 @@ function FeatureSystemSection() {
 
 function ResultPanel() {
   const items = ["Stock synchronisé", "TVA suivie", "Facture prête", "Export comptable"];
-
   return (
-    <div className="rounded-xl border border-amber-500/15 bg-gradient-to-b from-amber-500/[0.06] to-transparent p-5 lg:sticky lg:top-[calc(var(--ky-header-height)+1rem)]">
-      <p className="text-[11px] font-semibold text-amber-400 uppercase tracking-widest mb-4">
-        Résultat, à chaque vente
-      </p>
-      <ul className="space-y-3">
-        {items.map((label) => (
-          <li key={label} className="flex items-center gap-2.5 text-sm text-neutral-200 font-medium">
-            <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 text-xs">
-              ✓
-            </span>
-            {label}
-          </li>
-        ))}
+    <div className="ky-result-strip">
+      <p className="ky-eyebrow">Résultat, à chaque vente</p>
+      <ul className="flex flex-wrap gap-x-6 gap-y-3">
+        {items.map(label => <li key={label} className="flex items-center gap-2 text-sm text-slate-200"><span className="text-emerald-300" aria-hidden="true">✓</span>{label}</li>)}
       </ul>
     </div>
   );
@@ -534,7 +474,7 @@ function PricingCTA({ user }: { user: boolean }) {
               {user ? (
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl px-8 py-4 bg-amber-500 text-neutral-950 text-sm font-bold hover:bg-amber-400 hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 shadow-xl shadow-amber-500/25"
+                  className="ky-button-primary inline-flex items-center justify-center gap-2 rounded-xl px-8 py-4 text-sm font-bold hover:bg-amber-400 hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 shadow-xl shadow-amber-500/25"
                 >
                   Accéder à mon espace
                 </Link>

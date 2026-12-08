@@ -77,15 +77,15 @@ export default function VentesHeader({
         </div>
       </div>
 
-      <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-stretch lg:w-auto">
+      <div className="ky-header-actions flex w-full flex-wrap items-stretch gap-2 lg:w-auto">
         <VintedImportCTA />
         <button
           onClick={onAjouter}
           className="
-            ky-button-primary inline-flex min-h-[60px] w-full items-center justify-center gap-2 sm:w-auto
-            rounded-lg px-4 py-2
+            ky-button-primary inline-flex min-h-11 flex-1 items-center justify-center gap-2 lg:flex-none
+            rounded-xl px-3 sm:px-4 py-2
             bg-amber-500 text-neutral-950
-            text-sm font-semibold
+            text-xs sm:text-sm font-semibold
             transition-all duration-200
             hover:bg-amber-400 hover:-translate-y-0.5 hover:shadow-amber-500/20
             active:scale-[0.97] active:translate-y-0
