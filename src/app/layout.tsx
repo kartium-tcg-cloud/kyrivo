@@ -117,13 +117,13 @@ export default function RootLayout({
         <OpenAIAdsPixel />
         <GoogleAnalytics />
         {/* ── Barre d'annonce/support ── */}
-        <div className="fixed top-0 left-0 right-0 z-30 flex h-8 items-center justify-center border-b border-neutral-800/40 bg-neutral-950/98 px-4 backdrop-blur-sm">
+        <div className="fixed top-0 left-0 right-0 z-30 ky-support-bar flex h-8 items-center justify-center border-b border-neutral-800/40 bg-neutral-950/98 px-4 backdrop-blur-sm">
           <p className="text-center text-[11px] text-slate-400">
             <span className="hidden sm:inline">Besoin d&apos;aide ? Contactez-nous : </span>
             <span className="sm:hidden">Assistance : </span>
             <a
               href="mailto:contact@kartium-tcg.com"
-              className="font-medium text-amber-400/70 transition-colors hover:text-amber-400"
+              className="font-medium text-slate-300 transition-colors hover:text-amber-300"
             >
               contact@kartium-tcg.com
             </a>

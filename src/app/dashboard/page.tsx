@@ -279,17 +279,9 @@ export default async function DashboardPage() {
       )}
 
       {/* ── HEADER ──────────────────────────────────────────── */}
-      <div className="ky-panel ky-page-heading surface flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-neutral-800/80 bg-neutral-900/30 p-5">
+      <div className="ky-dashboard-intro ky-page-heading flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="relative h-12 w-12 flex-shrink-0">
-            <div className="absolute -inset-1.5 rounded-2xl bg-amber-500/20 blur-md" />
-            <div
-              className="relative h-12 w-12 rounded-xl flex items-center justify-center text-base font-black text-neutral-950 shadow-lg shadow-amber-500/20"
-              style={{ background: "linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%)" }}
-            >
-              {initiales}
-            </div>
-          </div>
+          <div className="ky-dashboard-initials" aria-hidden="true">{initiales}</div>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
               <h1 className="text-xl font-bold text-white tracking-tight truncate">
@@ -340,14 +332,14 @@ export default async function DashboardPage() {
         {/* Quota avec progress bar */}
         <div className="ky-kpi surface group rounded-xl border border-neutral-800 bg-neutral-900/40 p-4 transition-all duration-200 hover:border-neutral-700 hover:bg-neutral-900/60">
           <div className="flex items-center gap-3 mb-3">
-            <span className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border bg-gradient-to-br from-neutral-800 to-neutral-800/40 border-neutral-700 text-neutral-400 transition-transform duration-200 group-hover:scale-110">
+            <span className="ky-stat-icon text-neutral-400">
               <QuotaIcon />
             </span>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 leading-tight">
+            <p className="ky-stat-label">
               Quota lignes
             </p>
           </div>
-          <p className={`font-display text-3xl font-bold tabular-nums leading-none mb-1 ${
+          <p className={`font-display text-3xl font-semibold tabular-nums leading-none mb-1 ${
             monthlyLimit > 0 && usagePercent >= 90
               ? "text-red-400"
               : monthlyLimit > 0 && usagePercent >= 70
@@ -601,26 +593,26 @@ function StatTile({
 }) {
   const styles =
     accent === "amber"
-      ? { icon: "bg-amber-500/10 border-amber-500/20 text-amber-400", value: "text-amber-400" }
+      ? { icon: "text-amber-300", value: "text-white" }
       : accent === "emerald"
-        ? { icon: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400", value: "text-emerald-400" }
+        ? { icon: "text-emerald-300", value: "text-white" }
         : accent === "rose"
-          ? { icon: "bg-rose-500/10 border-rose-500/20 text-rose-400", value: "text-rose-400" }
-          : { icon: "bg-neutral-800/60 border-neutral-700 text-neutral-400", value: "text-white" };
+          ? { icon: "text-rose-300", value: "text-white" }
+          : { icon: "text-neutral-400", value: "text-white" };
 
   return (
     <div className="ky-kpi surface group rounded-xl border border-neutral-800 bg-neutral-900/40 p-4 transition-all duration-200 hover:border-neutral-700 hover:bg-neutral-900/60">
       <div className="flex items-center gap-3 mb-3">
         <span
-          className={`inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-110 ${styles.icon}`}
+          className={`ky-stat-icon ${styles.icon}`}
         >
           {icon}
         </span>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 leading-tight">
+        <p className="ky-stat-label">
           {label}
         </p>
       </div>
-      <p className={`font-display text-3xl font-bold tabular-nums leading-none ${styles.value}`}>
+      <p className={`font-display text-3xl font-semibold tabular-nums leading-none ${styles.value}`}>
         {value}
       </p>
     </div>

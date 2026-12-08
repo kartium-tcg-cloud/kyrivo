@@ -53,3 +53,15 @@ test("les écrans marketing et tarifs conservent leurs fonctionnalités et prenn
   assert.match(read("src/app/abonnements/page.tsx"), /ky-pricing-card/);
   assert.match(read("src/app/login/page.tsx"), /ky-auth-card/);
 });
+
+test("le bandeau flottant réserve sa hauteur et les menus restent accessibles sur mobile", () => {
+  const css = read("src/app/globals.css");
+  const nav = read("src/components/Sidebar.tsx");
+  assert.match(css, /--ky-header-height: calc\(var\(--ky-nav-top\) \+ var\(--ky-nav-height\)/);
+  assert.match(css, /\.ky-workspace \{ padding-top: var\(--ky-header-height\); \}/);
+  assert.match(css, /\.ky-glass-menu \{[\s\S]*?max-height: calc\(100dvh - var\(--ky-header-height\)/);
+  assert.match(css, /\.ky-mobile-trigger, \.ky-account-trigger \{[\s\S]*?min-width: 44px; min-height: 44px/);
+  assert.match(nav, /aria-label="Navigation mobile"/);
+  assert.match(nav, /aria-expanded=\{open === "management"\}/);
+  assert.match(nav, /event.key === "Escape"/);
+});

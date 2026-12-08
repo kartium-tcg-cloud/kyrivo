@@ -241,13 +241,13 @@ export default function Sidebar() {
     return (
       <Link key={item.href} href={item.href} onClick={close} aria-current={active ? "page" : undefined}
         className={detail ? "ky-menu-link" : "ky-top-link"}>
-        <span className={detail ? "ky-menu-icon" : "shrink-0"} aria-hidden="true">{item.icon}</span>
+        <span className={detail ? "ky-menu-icon" : "ky-top-icon shrink-0"} aria-hidden="true">{item.icon}</span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{item.label}</span>
+          <span className="block font-medium">{item.label}</span>
           {detail && descriptions[item.href] && <span className="ky-menu-description">{descriptions[item.href]}</span>}
         </span>
         {item.href === "/abonnements" && planInfo !== undefined && isAuthenticated && <PlanBadge info={planInfo} />}
-        {detail && active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />}
+        {detail && active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#e8c68a]" aria-hidden="true" />}
       </Link>
     );
   }
@@ -268,8 +268,8 @@ export default function Sidebar() {
     <header ref={header} className="ky-topbar" aria-label="En-tête Kyrivo" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}>
       <div className="ky-topbar-inner">
         <Link href="/" onClick={close} className="ky-nav-brand">
-          <img src="/brand/kyrivo-mark-2026.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 object-contain" />
-          <span><span className="block text-[22px] font-bold leading-none tracking-[-0.06em] text-white">Kyrivo<span className="text-amber-400">.</span></span><span className="mt-1 block text-[9px] font-semibold tracking-wide text-slate-400">by Kartium TCG</span></span>
+          <img src="/brand/kyrivo-mark-2026.png" alt="" width={34} height={34} className="ky-brand-mark" />
+          <span><span className="ky-brand-wordmark">Kyrivo</span><span className="ky-brand-credit">by Kartium TCG</span></span>
         </Link>
         <nav className="ky-desktop-nav" aria-label="Navigation principale">
           {navLink(home)}
@@ -277,7 +277,7 @@ export default function Sidebar() {
             {operations.map(item => navLink(item))}
             <div className="ky-menu-anchor">
               <button type="button" className="ky-top-link" data-active={management.some(item => isActive(item.href))} aria-expanded={open === "management"} aria-controls="ky-management-menu" onClick={e => toggle("management", e.currentTarget)}>
-                <Icon d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7M12 11v10" /> Gestion <Chevron open={open === "management"} />
+                Gestion <Chevron open={open === "management"} />
               </button>
               {open === "management" && <div className="ky-glass-menu" id="ky-management-menu"><p className="ky-menu-eyebrow">Gestion de l'activité</p>{management.map(item => navLink(item, true))}</div>}
             </div>
