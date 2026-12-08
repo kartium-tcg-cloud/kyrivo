@@ -11,13 +11,12 @@ test("l'historique v1.1 est accessible publiquement, même sans compte", () => {
   assert.match(home, /href: "\/nouveautes", label: "Nouveautés"/);
 });
 
-test("le lien Nouveautés est placé après Abonnement dans la navigation", () => {
+test("Nouveautés reste visible en navigation publique et après Abonnement dans le menu compte", () => {
   const sidebar = read("src/components/Sidebar.tsx");
-  const abos = sidebar.indexOf('{/* Abonnement — toujours visible */}');
-  const updates = sidebar.indexOf('{/* Nouveautés — public, après Abonnement */}');
-  const disconnect = sidebar.indexOf('{/* Se connecter / Se déconnecter */}');
-  assert.ok(abos >= 0 && abos < updates && updates < disconnect, "ordre des entrées");
-  assert.match(sidebar.slice(updates, disconnect), /href="\/nouveautes"/);
+  assert.match(sidebar, /const news: NavItem = .*href: "\/nouveautes"/);
+  assert.match(sidebar, /const accountItems = isAuthenticated \? \[dashboard, preferences, subscription\] : \[subscription\]/);
+  assert.match(sidebar, /accountItems\.map[\s\S]*?navLink\(news, true\)[\s\S]*?handleSignOut/);
+  assert.match(sidebar, /navLink\(subscription\)[\s\S]*?navLink\(news\)/);
 });
 
 test("les deux pages sont indexables avec des URLs canoniques et le sitemap", () => {

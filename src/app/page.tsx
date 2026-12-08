@@ -374,7 +374,7 @@ function ResultPanel() {
   const items = ["Stock synchronisé", "TVA suivie", "Facture prête", "Export comptable"];
 
   return (
-    <div className="rounded-xl border border-amber-500/15 bg-gradient-to-b from-amber-500/[0.06] to-transparent p-5 lg:sticky lg:top-6">
+    <div className="rounded-xl border border-amber-500/15 bg-gradient-to-b from-amber-500/[0.06] to-transparent p-5 lg:sticky lg:top-[calc(var(--ky-header-height)+1rem)]">
       <p className="text-[11px] font-semibold text-amber-400 uppercase tracking-widest mb-4">
         Résultat, à chaque vente
       </p>

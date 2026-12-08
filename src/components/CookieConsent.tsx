@@ -38,7 +38,7 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] border-t border-neutral-800 bg-neutral-950/98 backdrop-blur-sm px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 lg:pl-[calc(16rem+1.5rem)]">
+    <div className="fixed bottom-0 left-0 right-0 z-[100] border-t border-neutral-800 bg-neutral-950/98 backdrop-blur-sm px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6">
       <div className="mx-auto max-w-5xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <p className="flex-1 text-sm text-neutral-400 leading-relaxed">
           Kyrivo utilise, avec votre accord, des outils de mesure publicitaire

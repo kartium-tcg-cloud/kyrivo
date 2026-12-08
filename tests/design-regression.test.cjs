@@ -8,7 +8,7 @@ test("les tokens et les règles responsive/accessibilité de la refonte sont pr�
   const css = read("src/app/globals.css");
   for (const selector of [
     ".ky-workspace", ".ky-page", ".ky-panel", ".ky-toolbar", ".ky-kpi",
-    ".ky-data-table", ".ky-sidebar", ".ky-dialog", ".ky-auth-card",
+    ".ky-data-table", ".ky-topbar", ".ky-dialog", ".ky-auth-card",
     ".ky-marketing", ".ky-hero", ".ky-pricing-card",
   ]) assert.ok(css.includes(selector), selector + " est absent");
   assert.match(css, /prefers-reduced-motion: reduce/);
@@ -24,7 +24,7 @@ test("les pages métier reprennent la même grille sans altération des règles"
     assert.match(source, /ky-page/, page + " doit avoir le même espace de travail");
   }
   assert.match(read("src/app/layout.tsx"), /ky-workspace/);
-  assert.match(read("src/components/Sidebar.tsx"), /ky-sidebar/);
+  assert.match(read("src/components/Sidebar.tsx"), /ky-topbar/);
   assert.match(read("src/components/Sidebar.tsx"), /aria-current=\{active \? "page" : undefined\}/);
 });
 

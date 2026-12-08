@@ -1,5 +1,5 @@
 // Layout racine de l'application Kyrivo
-// Structure : sidebar fixe à gauche + zone de contenu scrollable à droite
+// Structure : bandeau supérieur + espace de travail pleine largeur
 // Fond noir cohérent sur l'ensemble
 
 import type { Metadata } from "next";
@@ -118,7 +118,7 @@ export default function RootLayout({
         <GoogleAnalytics />
         {/* ── Barre d'annonce/support ── */}
         <div className="fixed top-0 left-0 right-0 z-30 flex h-8 items-center justify-center border-b border-neutral-800/40 bg-neutral-950/98 px-4 backdrop-blur-sm">
-          <p className="text-center text-[11px] text-neutral-500">
+          <p className="text-center text-[11px] text-slate-400">
             <span className="hidden sm:inline">Besoin d&apos;aide ? Contactez-nous : </span>
             <span className="sm:hidden">Assistance : </span>
             <a
@@ -130,7 +130,7 @@ export default function RootLayout({
           </p>
         </div>
   <Sidebar />
-  <main className="ky-workspace min-h-screen pt-24 lg:pt-8 lg:pl-64 overflow-x-hidden">
+  <main className="ky-workspace min-h-screen overflow-x-hidden">
     {children}
   </main>
   <Toaster

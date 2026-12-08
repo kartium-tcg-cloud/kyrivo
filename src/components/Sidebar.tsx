@@ -1,13 +1,9 @@
-// src/components/Sidebar.tsx
-// Sidebar Kyrivo — navigation principale
-// Position fixe, scrollable, design premium amber
-// Navigation adaptée selon l'état d'authentification
-
+// Navigation principale Kyrivo — bandeau horizontal et menus accessibles.
 "use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 /** Sections de navigation pour utilisateur CONNECTÉ uniquement */
@@ -93,31 +89,45 @@ const authenticatedNavSections = [
   },
 ];
 
-/** Sections de navigation pour utilisateur DÉCONNECTÉ */
-const publicNavSections = [
-  {
-    label: "Navigation",
-    items: [
-      {
-        label: "Accueil",
-        href: "/",
-        icon: (
-          <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-          </svg>
-        ),
-      },
-    ],
-  },
+
+type NavItem = { label: string; href: string; icon: ReactNode };
+const [home] = authenticatedNavSections[0].items;
+const operations = authenticatedNavSections[1].items;
+const management = authenticatedNavSections[2].items.filter(item => item.href !== "/preferences");
+const preferences = authenticatedNavSections[2].items.find(item => item.href === "/preferences")!;
+const descriptions: Record<string, string> = {
+  "/achats": "Approvisionnements et dépenses",
+  "/ventes": "Transactions et marges",
+  "/stock": "Articles et inventaire",
+  "/contacts": "Clients et fournisseurs",
+  "/factures": "Documents et facturation",
+  "/preferences": "Paramètres de votre activité",
+  "/dashboard": "Activité et tableau de bord",
+  "/abonnements": "Formule et utilisation",
+  "/nouveautes": "Dernières améliorations",
+};
+function Icon({ d }: { d: string }) {
+  return <svg aria-hidden="true" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d={d} /></svg>;
+}
+const dashboard: NavItem = { label: "Mon compte", href: "/dashboard", icon: <Icon d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /> };
+const subscription: NavItem = { label: "Abonnement", href: "/abonnements", icon: <Icon d="M3 5h18v14H3zM3 10h18M7 15h3" /> };
+const news: NavItem = { label: "Nouveautés", href: "/nouveautes", icon: <Icon d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z" /> };
+const login: NavItem = { label: "Se connecter", href: "/login", icon: <Icon d="M14 5h5v14h-5M4 12h11m-4-4 4 4-4 4" /> };
+const legalLinks = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/conditions-generales", label: "CGU" },
+  { href: "/politique-confidentialite", label: "Confidentialité" },
+  { href: "/cookies", label: "Cookies" },
 ];
+function Chevron({ open }: { open: boolean }) {
+  return <svg aria-hidden="true" className={`ky-chevron h-3.5 w-3.5 shrink-0 ${open ? "rotate-180" : ""}`} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
 
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [planInfo, setPlanInfo] = useState<
     {
       plan: string;
@@ -178,398 +188,129 @@ export default function Sidebar() {
     return () => subscription.unsubscribe();
   }, []);
 
-  useEffect(() => {
-  setMobileOpen(false);
-}, [pathname]);
 
-  // ─── Handler déconnexion ───────────────────────────────
+  // Associate menu state with the current route so navigation (including browser back)
+  // never leaves a dropdown covering the destination page.
+  const [menu, setMenu] = useState<{ route: string; name: string } | null>(null);
+  const open = menu?.route === pathname ? menu.name : null;
+  const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const close = () => setMenu(null);
+  const toggle = (name: string, button: HTMLButtonElement) => {
+    trigger.current = button;
+    setMenu(current => current?.route === pathname && current.name === name ? null : { route: pathname, name });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setMenu(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenu(null);
+        trigger.current?.focus();
+      }
+    };
+    const breakpoint = window.matchMedia("(min-width: 1024px)");
+    const reset = () => setMenu(null);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    breakpoint.addEventListener("change", reset);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+      breakpoint.removeEventListener("change", reset);
+    };
+  }, [open]);
+
   async function handleSignOut() {
+    close();
     const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/login");
     router.refresh();
   }
 
-  /** Vérifie si un lien est actif */
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    return pathname.startsWith(href);
-  };
+  const isActive = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+  const accountItems = isAuthenticated ? [dashboard, preferences, subscription] : [subscription];
+  const activePage = [home, ...operations, ...management, ...accountItems, news, login].find(item => isActive(item.href));
 
-  // Choix des sections selon état auth
-  const navSections = isAuthenticated ? authenticatedNavSections : publicNavSections;
-
-return (
-  <>
-    <header className="ky-mobile-header fixed top-8 left-0 right-0 z-40 flex h-16 items-center justify-between border-b border-neutral-800/60 bg-neutral-950/95 px-4 backdrop-blur lg:hidden">
-      <Link href="/" className="flex items-center gap-3">
-        <img
-          src="/brand/kyrivo-mark-2026.png"
-          alt="Kyrivo"
-          className="h-9 w-9"
-        />
-
-        <div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-lg font-bold text-white">Kyrivo</span>
-            <span className="text-[8px] font-bold uppercase tracking-[0.18em] text-amber-400/80">
-              SaaS
-            </span>
-          </div>
-        </div>
+  function navLink(item: NavItem, detail = false) {
+    const active = isActive(item.href);
+    return (
+      <Link key={item.href} href={item.href} onClick={close} aria-current={active ? "page" : undefined}
+        className={detail ? "ky-menu-link" : "ky-top-link"}>
+        <span className={detail ? "ky-menu-icon" : "shrink-0"} aria-hidden="true">{item.icon}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{item.label}</span>
+          {detail && descriptions[item.href] && <span className="ky-menu-description">{descriptions[item.href]}</span>}
+        </span>
+        {item.href === "/abonnements" && planInfo !== undefined && isAuthenticated && <PlanBadge info={planInfo} />}
+        {detail && active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />}
       </Link>
+    );
+  }
 
-      <button
-        type="button"
-        onClick={() => setMobileOpen((v) => !v)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 text-neutral-300"
-        aria-label="Ouvrir le menu"
-      >
-        {mobileOpen ? "×" : "☰"}
-      </button>
-    </header>
+  function accountContent() {
+    return <>
+      {isAuthenticated && userEmail && <div className="ky-account-identity"><span className="ky-avatar">{userEmail.slice(0, 2).toUpperCase()}</span><div className="min-w-0"><span className="block text-xs font-semibold text-white">Votre espace Kyrivo</span><span className="block truncate text-xs text-slate-400" title={userEmail}>{userEmail}</span></div></div>}
+      {accountItems.map(item => navLink(item, true))}
+      {/* Nouveautés — public, après Abonnement */}
+      {navLink(news, true)}
+      <div className="ky-menu-divider" />
+      {isAuthenticated ? <button className="ky-menu-link ky-sign-out" type="button" onClick={handleSignOut}><span className="ky-menu-icon"><Icon d="M10 5H5v14h5m2-7h9m-4-4 4 4-4 4" /></span>Se déconnecter</button> : navLink(login, true)}
+      <div className="ky-legal-links">{legalLinks.map(item => <Link key={item.href} href={item.href} onClick={close}>{item.label}</Link>)}</div>
+    </>;
+  }
 
-{mobileOpen && (
-  <button
-    type="button"
-    onClick={() => setMobileOpen(false)}
-    className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
-    aria-label="Fermer le menu"
-  />
-)}
-
-    <aside
-className={`
-  fixed top-8 left-0 z-50
-  flex flex-col
-  h-[calc(100dvh-2rem)]
-  w-[82vw] max-w-72 lg:w-64 lg:max-w-none
-  ky-sidebar bg-neutral-950
-  border-r border-neutral-800/60
-  transition-transform duration-200
-  lg:translate-x-0
-  ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
-`}
-    >
-
-      {/* ═══ HEADER LOGO ═══════════════════════════════════ */}
-      <div className="flex-shrink-0 px-5 pt-6 pb-5 border-b border-neutral-800/40">
-
-        <Link href="/" className="flex items-center gap-3 group">
-
-          <div className="relative flex-shrink-0">
-            <div
-              className="absolute inset-0 blur-md opacity-60"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(245,158,11,0.5) 0%, transparent 70%)",
-              }}
-            />
-            <img
-              src="/brand/kyrivo-mark-2026.png"
-              alt="Kyrivo"
-              className="relative h-9 w-9 transition-transform duration-200 group-hover:scale-105"
-            />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg font-bold tracking-tight text-white">
-                Kyrivo
-              </span>
-              <span className="text-[8px] font-bold text-amber-400/80 uppercase tracking-[0.18em]">
-                SaaS
-              </span>
-            </div>
-            <p className="text-[10px] text-neutral-500 tracking-wider mt-0.5 truncate">
-              by{" "}
-              <span className="text-neutral-400 font-semibold">
-                Kartium TCG
-              </span>
-            </p>
-          </div>
-
+  return (
+    <header ref={header} className="ky-topbar" aria-label="En-tête Kyrivo" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}>
+      <div className="ky-topbar-inner">
+        <Link href="/" onClick={close} className="ky-nav-brand">
+          <img src="/brand/kyrivo-mark-2026.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 object-contain" />
+          <span><span className="block text-[22px] font-bold leading-none tracking-[-0.06em] text-white">Kyrivo<span className="text-amber-400">.</span></span><span className="mt-1 block text-[9px] font-semibold tracking-wide text-slate-400">by Kartium TCG</span></span>
         </Link>
-
-      </div>
-
-      {/* ═══ NAVIGATION SCROLLABLE ═════════════════════════ */}
-      <nav className="ky-sidebar-nav flex-1 overflow-y-auto px-3 py-4 sidebar-scroll">
-
-        {/* État loading initial — placeholder shimmer */}
-        {isAuthenticated === null && (
-          <div className="space-y-2 px-3">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-8 bg-neutral-900/60 rounded-lg animate-pulse" />
-            ))}
-          </div>
-        )}
-
-        {/* Sections principales (dépend de l'état auth) */}
-        {isAuthenticated !== null && navSections.map((section, sectionIdx) => (
-          <div key={section.label} className={sectionIdx > 0 ? "mt-5" : ""}>
-
-            <h2 className="px-3 mb-2 text-[10px] font-semibold text-neutral-400 uppercase tracking-widest">
-              {section.label}
-            </h2>
-
-            <div className="flex flex-col gap-0.5">
-              {section.items.map((item) => {
-                const active = isActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`
-                      ky-nav-link relative flex items-center gap-3
-                      rounded-lg px-3 py-2
-                      text-sm font-medium
-                      transition-all duration-150
-                      group
-                      ${
-                        active
-                          ? "bg-amber-500/10 text-amber-400"
-                          : "text-neutral-400 hover:bg-neutral-900/60 hover:text-neutral-200"
-                      }
-                    `}
-                  >
-                    {active && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 rounded-r-full bg-amber-400" />
-                    )}
-
-                    <span
-                      className={`
-                        flex-shrink-0 transition-colors
-                        ${
-                          active
-                            ? "text-amber-400"
-                            : "text-neutral-500 group-hover:text-neutral-300"
-                        }
-                      `}
-                    >
-                      {item.icon}
-                    </span>
-
-                    <span className="flex-1">{item.label}</span>
-
-                    {active && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    )}
-                  </Link>
-                );
-              })}
+        <nav className="ky-desktop-nav" aria-label="Navigation principale">
+          {navLink(home)}
+          {isAuthenticated && <>
+            {operations.map(item => navLink(item))}
+            <div className="ky-menu-anchor">
+              <button type="button" className="ky-top-link" data-active={management.some(item => isActive(item.href))} aria-expanded={open === "management"} aria-controls="ky-management-menu" onClick={e => toggle("management", e.currentTarget)}>
+                <Icon d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7M12 11v10" /> Gestion <Chevron open={open === "management"} />
+              </button>
+              {open === "management" && <div className="ky-glass-menu" id="ky-management-menu"><p className="ky-menu-eyebrow">Gestion de l'activité</p>{management.map(item => navLink(item, true))}</div>}
             </div>
+          </>}
+          {!isAuthenticated && isAuthenticated !== null && navLink(subscription)}
+          {navLink(news)}
+        </nav>
+        <div className="ky-nav-end">
+          <div className="ky-desktop-account ky-menu-anchor">
+            {isAuthenticated === false ? <Link className="ky-login-cta" href="/login">Se connecter <Icon d="M5 12h14m-6-6 6 6-6 6" /></Link> : null}
+            <button type="button" className="ky-account-trigger" data-active={accountItems.some(item => isActive(item.href))} aria-expanded={open === "account"} aria-controls="ky-account-menu" onClick={e => toggle("account", e.currentTarget)} aria-label={isAuthenticated ? "Ouvrir le menu Mon compte" : "Ouvrir les liens et paramètres"}>
+              <span className="ky-avatar">{isAuthenticated && userEmail ? userEmail.slice(0, 2).toUpperCase() : <Icon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 8c0-4 3.6-6 8-6s8 2 8 6" />}</span>
+              <span className="ky-account-label">{isAuthenticated ? "Mon compte" : "Plus"}</span>{isAuthenticated && planInfo !== undefined && <span className="hidden xl:inline-flex"><PlanBadge info={planInfo} /></span>}<Chevron open={open === "account"} />
+            </button>
+            {open === "account" && <div id="ky-account-menu" className="ky-glass-menu ky-glass-menu-right">{accountContent()}</div>}
           </div>
-        ))}
-
-        {/* ═══ SECTION COMPTE — toujours visible ═════════════ */}
-        {isAuthenticated !== null && (
-          <div className="mt-5">
-
-            <h2 className="px-3 mb-2 text-[10px] font-semibold text-neutral-400 uppercase tracking-widest">
-              Compte
-            </h2>
-
-            <div className="flex flex-col gap-0.5">
-
-              {/* Mon compte — uniquement si connecté */}
-              {isAuthenticated && (
-                <Link
-                  href="/dashboard"
-                  className={`
-                    ky-nav-link relative flex items-center gap-3
-                    rounded-lg px-3 py-2
-                    text-sm font-medium
-                    transition-all duration-150
-                    group
-                    ${
-                      isActive("/dashboard")
-                        ? "bg-amber-500/10 text-amber-400"
-                        : "text-neutral-400 hover:bg-neutral-900/60 hover:text-neutral-200"
-                    }
-                  `}
-                >
-                  {isActive("/dashboard") && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 rounded-r-full bg-amber-400" />
-                  )}
-
-                  <span
-                    className={`
-                      flex-shrink-0 transition-colors
-                      ${
-                        isActive("/dashboard")
-                          ? "text-amber-400"
-                          : "text-neutral-500 group-hover:text-neutral-300"
-                      }
-                    `}
-                  >
-                    <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                    </svg>
-                  </span>
-
-                  <span className="flex-1">Mon compte</span>
-
-                  {isActive("/dashboard") && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-                  )}
-                </Link>
-              )}
-
-              {/* Abonnement — toujours visible */}
-              <Link
-                href="/abonnements"
-                className={`
-                  relative flex items-center gap-3
-                  rounded-lg px-3 py-2
-                  text-sm font-medium
-                  transition-all duration-150
-                  group
-                  ${
-                    isActive("/abonnements")
-                      ? "bg-amber-500/10 text-amber-400"
-                      : "text-neutral-400 hover:bg-neutral-900/60 hover:text-neutral-200"
-                  }
-                `}
-              >
-                {isActive("/abonnements") && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 rounded-r-full bg-amber-400" />
-                )}
-
-                <span
-                  className={`
-                    flex-shrink-0 transition-colors
-                    ${
-                      isActive("/abonnements")
-                        ? "text-amber-400"
-                        : "text-neutral-500 group-hover:text-neutral-300"
-                    }
-                  `}
-                >
-                  <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h.008v.008H6V6Z" />
-                  </svg>
-                </span>
-
-                <span className="flex-1">Abonnement</span>
-
-                {!isActive("/abonnements") && planInfo !== undefined && (
-                  <PlanBadge info={planInfo} />
-                )}
-
-                {isActive("/abonnements") && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-                )}
-              </Link>
-
-              {/* Nouveautés — public, après Abonnement */}
-              <Link
-                href="/nouveautes"
-                aria-current={isActive("/nouveautes") ? "page" : undefined}
-                className={`ky-nav-link relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 group ${isActive("/nouveautes") ? "bg-amber-500/10 text-amber-400" : "text-neutral-400 hover:bg-neutral-900/60 hover:text-neutral-200"}`}
-              >
-                {isActive("/nouveautes") && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 rounded-r-full bg-amber-400" />
-                )}
-                <span className={`shrink-0 ${isActive("/nouveautes") ? "text-amber-400" : "text-neutral-500 group-hover:text-neutral-300"}`}>
-                  <svg aria-hidden="true" className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 3.75h8A2.25 2.25 0 0 1 18.25 6v12A2.25 2.25 0 0 1 16 20.25H8A2.25 2.25 0 0 1 5.75 18V6A2.25 2.25 0 0 1 8 3.75Z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 8.25h6m-6 4h6m-6 4h4" />
-                  </svg>
-                </span>
-                <span className="flex-1">Nouveautés</span>
-                {isActive("/nouveautes") && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                )}
-              </Link>
-
-              {/* Se connecter / Se déconnecter */}
-              {isAuthenticated ? (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="
-                    relative flex items-center gap-3 w-full
-                    rounded-lg px-3 py-2
-                    text-sm font-medium text-left
-                    transition-all duration-150
-                    group
-                    text-neutral-400
-                    hover:bg-red-500/5 hover:text-red-400
-                  "
-                >
-                  <span className="flex-shrink-0 text-neutral-500 transition-colors group-hover:text-red-400">
-                    <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
-                    </svg>
-                  </span>
-
-                  <span className="flex-1">Se déconnecter</span>
-                </button>
-              ) : (
-                <Link
-                  href="/login"
-                  className="
-                    ky-nav-link relative flex items-center gap-3
-                    rounded-lg px-3 py-2
-                    text-sm font-medium
-                    transition-all duration-150
-                    group
-                    text-amber-400
-                    bg-amber-500/5
-                    hover:bg-amber-500/10
-                  "
-                >
-                  <span className="flex-shrink-0 text-amber-400">
-                    <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
-                    </svg>
-                  </span>
-
-                  <span className="flex-1">Se connecter</span>
-                </Link>
-              )}
-
-            </div>
-
+          <div className="ky-mobile-controls">
+            {activePage && <span className="ky-current-page">{activePage.label}</span>}
+            <button type="button" className="ky-mobile-trigger" aria-expanded={open === "mobile"} aria-controls="ky-mobile-menu" aria-label={open === "mobile" ? "Fermer le menu" : "Ouvrir le menu"} onClick={e => toggle("mobile", e.currentTarget)}>
+              <Icon d={open === "mobile" ? "m6 6 12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"} />
+            </button>
           </div>
-        )}
-
-      </nav>
-
-      {/* ═══ FOOTER ═══════════════════════════════════════ */}
-      <div className="flex-shrink-0 border-t border-neutral-800/40 px-5 py-3">
-
-        {/* Email user (uniquement si connecté) */}
-        {isAuthenticated && userEmail && (
-          <p className="text-[10px] text-neutral-500 truncate mb-2" title={userEmail}>
-            {userEmail}
-          </p>
-        )}
-
-        {/* Liens légaux */}
-        <div className="flex flex-wrap gap-x-3 gap-y-1.5 pt-1">
-          {[
-            { href: "/mentions-legales", label: "Légal" },
-            { href: "/conditions-generales", label: "CGU" },
-            { href: "/politique-confidentialite", label: "Confidentialité" },
-            { href: "/cookies", label: "Cookies" },
-          ].map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="text-xs text-neutral-400 hover:text-neutral-200 transition-colors"
-            >
-              {label}
-            </Link>
-          ))}
         </div>
       </div>
-
-     </aside>
-  </>
+      {open === "mobile" && <nav id="ky-mobile-menu" className="ky-glass-menu ky-mobile-menu" aria-label="Navigation mobile">
+        <p className="ky-menu-eyebrow">Navigation</p>{navLink(home, true)}
+        {isAuthenticated && <>
+          <p className="ky-menu-eyebrow">Opérations</p>{operations.map(item => navLink(item, true))}
+          <p className="ky-menu-eyebrow">Gestion</p>{management.map(item => navLink(item, true))}
+        </>}
+        <p className="ky-menu-eyebrow">Compte</p>{accountContent()}
+      </nav>}
+    </header>
   );
 }
 
@@ -588,7 +329,7 @@ function PlanBadge({
 
   if (!info || info.status === "inactive" || info.status === "past_due") {
     label = "Inactif";
-    cls = "bg-red-500/10 border-red-500/20 text-red-400/80";
+    cls = "bg-red-500/10 border-red-500/20 text-red-300";
   } else {
     const now = new Date();
 
@@ -604,25 +345,25 @@ function PlanBadge({
 
     if (isTrialActive) {
       label = "Essai";
-      cls = "bg-sky-500/10 border-sky-500/20 text-sky-400/80";
+      cls = "bg-sky-500/10 border-sky-500/20 text-sky-300";
     } else if (isPaidActive && info.plan === "business") {
       label = "Business";
-      cls = "bg-violet-500/10 border-violet-500/20 text-violet-400/80";
+      cls = "bg-violet-500/10 border-violet-500/20 text-violet-300";
     } else if (isPaidActive && info.plan === "entreprise") {
       label = "Entreprise";
-      cls = "bg-emerald-500/10 border-emerald-500/20 text-emerald-400/80";
+      cls = "bg-emerald-500/10 border-emerald-500/20 text-emerald-300";
     } else if (isPaidActive) {
       label = "Pro";
-      cls = "bg-amber-500/10 border-amber-500/20 text-amber-400/80";
+      cls = "bg-amber-500/10 border-amber-500/20 text-amber-300";
     } else {
       label = "Inactif";
-      cls = "bg-red-500/10 border-red-500/20 text-red-400/80";
+      cls = "bg-red-500/10 border-red-500/20 text-red-300";
     }
   }
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${cls}`}
+      className={`inline-flex items-center rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${cls}`}
     >
       {label}
     </span>
