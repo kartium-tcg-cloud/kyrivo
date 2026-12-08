@@ -65,3 +65,13 @@ test("le bandeau flottant réserve sa hauteur et les menus restent accessibles s
   assert.match(nav, /aria-expanded=\{open === "management"\}/);
   assert.match(nav, /event.key === "Escape"/);
 });
+
+test("la vitrine produit garde les montants d’exemple et évite les superpositions de contenu", () => {
+  const page = read("src/app/page.tsx");
+  const css = read("src/app/globals.css");
+  assert.match(page, /ky-proof-example/);
+  for (const amount of ["21,00 €", "29,90 €", "1,54 €", "7,36 €"]) assert.ok(page.includes(amount));
+  assert.match(page, /ky-feature-grid mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3/);
+  assert.match(css, /\.ky-proof-float \{[^}]*position: relative;/);
+  assert.match(css, /\.ky-import-vinted \{/);
+});
