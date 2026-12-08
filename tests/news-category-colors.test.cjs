@@ -57,3 +57,25 @@ test("Couleurs réutilisées dans les pages des articles", () => {
   assert.match(vinted, /newsCategoryStyles\["Actualité"\]\.badge/);
   assert.match(release, /newsCategoryStyles\["Mises à jour"\]\.badge/);
 });
+
+test("La refonte du 8 décembre est la première actualité et possède une page dédiée", () => {
+  const { newsArticles, visualRefreshNews } = loadNews();
+  assert.equal(newsArticles[0], visualRefreshNews);
+  assert.equal(visualRefreshNews.category, "Mises à jour");
+  assert.equal(visualRefreshNews.dateISO, "2026-12-08");
+  assert.equal(visualRefreshNews.dateLabel, "8 décembre 2026");
+  const article = read("src/app/nouveautes/refonte-visuelle/page.tsx");
+  assert.match(article, /visualRefreshNews as article/);
+  assert.match(article, /dateTime=\{article.dateISO\}/);
+  assert.match(read("src/app/sitemap.ts"), /nouveautes\/refonte-visuelle/);
+});
+
+test("Le bloc Avant Kyrivo reste visible sans animation et présente la solution après les problèmes", () => {
+  const section = read("src/app/page.tsx").split("function PainSection()")[1].split("const MODULES")[0];
+  assert.doesNotMatch(section, /<Reveal/);
+  assert.match(section, /aria-labelledby="ky-pain-title"/);
+  assert.match(section, /<ul className="ky-pain-list">[\s\S]*<\/ul>[\s\S]*Avec Kyrivo, tout ça devient clair/);
+  const css = read("src/app/globals.css");
+  assert.match(css, /\.ky-pain-list \{[^}]*grid-template-columns: minmax\(0,1fr\)/);
+  assert.match(css, /grid-template-columns: repeat\(3,minmax\(0,1fr\)\)/);
+});

@@ -274,17 +274,21 @@ function PainSection() {
   ];
 
   return (
-    <Reveal delay={0}>
-      <section className="ky-pain-strip mb-20">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="ky-eyebrow">Avant Kyrivo</p>
-          <p className="text-sm font-medium text-[#ecd3a4]">Avec Kyrivo, tout ça devient clair.</p>
-        </div>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-3">
-          {pains.map((pain, i) => <li key={pain} className="ky-pain-item"><span aria-hidden="true">0{i+1}</span><p>{pain}</p></li>)}
-        </ul>
-      </section>
-    </Reveal>
+    <section aria-labelledby="ky-pain-title" className="ky-pain-strip mb-20">
+      <h2 id="ky-pain-title" className="ky-eyebrow">Avant Kyrivo</h2>
+      <ul className="ky-pain-list">
+        {pains.map((pain, i) => (
+          <li key={pain} className="ky-pain-item">
+            <span aria-hidden="true">0{i + 1}</span>
+            <p>{pain}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="ky-pain-resolution">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        Avec Kyrivo, tout ça devient clair.
+      </p>
+    </section>
   );
 }
 
