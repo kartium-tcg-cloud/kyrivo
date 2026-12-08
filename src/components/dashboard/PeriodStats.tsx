@@ -335,13 +335,12 @@ export default function PeriodStats({ companyId }: PeriodStatsProps) {
     <section className="space-y-5 pt-2">
 
       {/* ── Titre de section ─────────────────────────────────── */}
-      <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-neutral-800" />
-        <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-neutral-500">
-          <span className="h-1 w-1 rounded-full bg-amber-500" />
-          Analyse par période
-        </span>
-        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-neutral-800" />
+      <div className="ky-analysis-heading">
+        <div>
+          <p className="ky-eyebrow mb-1">Suivi financier</p>
+          <h2 className="text-xl font-semibold text-slate-100 tracking-tight">Analyse par période</h2>
+          <p className="mt-1 text-sm text-slate-400">Retrouvez vos achats, ventes, TVA et flux sur la période choisie.</p>
+        </div>
       </div>
 
       {/* ── Sélecteurs de dates ──────────────────────────────── */}
@@ -352,9 +351,10 @@ export default function PeriodStats({ companyId }: PeriodStatsProps) {
               key={p.label}
               type="button"
               onClick={() => { setDateDebut(p.debut); setDateFin(p.fin); }}
-              className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+              aria-pressed={activePreset === p.label}
+              className={`rounded-full border min-h-9 px-3 py-1.5 text-xs font-medium transition-colors ${
                 activePreset === p.label
-                  ? "border-amber-500/40 bg-amber-500/10 text-amber-400"
+                  ? "border-[#e8c68a]/25 bg-[#e8c68a]/10 text-[#f3d6a1]"
                   : "border-neutral-800 bg-neutral-900/60 text-neutral-400 hover:border-neutral-700 hover:text-neutral-200"
               }`}
             >
@@ -449,33 +449,33 @@ export default function PeriodStats({ companyId }: PeriodStatsProps) {
             {/* Argent dépensé */}
             <div className="ky-kpi surface rounded-xl border border-neutral-800 bg-neutral-900/40 p-4 flex flex-col gap-3 transition-colors hover:border-neutral-700">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-400">
+                <span className="ky-stat-icon text-rose-300">
                   <ArrowDownIcon />
                 </span>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 leading-tight">
+                <p className="ky-stat-label">
                   Argent dépensé
                 </p>
               </div>
-              <p className="font-display text-2xl font-bold tabular-nums text-rose-400 leading-none">
+              <p className="font-display text-2xl font-semibold tabular-nums text-rose-400 leading-none">
                 {fmt(stats.depenses)}
               </p>
-              <p className="text-[10px] text-neutral-400">Ce que ça t&apos;a coûté</p>
+              <p className="text-xs text-neutral-400">Ce que ça t&apos;a coûté</p>
             </div>
 
             {/* Argent rentré */}
             <div className="ky-kpi surface rounded-xl border border-neutral-800 bg-neutral-900/40 p-4 flex flex-col gap-3 transition-colors hover:border-neutral-700">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+                <span className="ky-stat-icon text-emerald-300">
                   <ArrowUpIcon />
                 </span>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 leading-tight">
+                <p className="ky-stat-label">
                   Argent rentré
                 </p>
               </div>
-              <p className="font-display text-2xl font-bold tabular-nums text-emerald-400 leading-none">
+              <p className="font-display text-2xl font-semibold tabular-nums text-emerald-400 leading-none">
                 {fmt(stats.recettes)}
               </p>
-              <p className="text-[10px] text-neutral-400">Ce que ça t&apos;a rapporté</p>
+              <p className="text-xs text-neutral-400">Ce que ça t&apos;a rapporté</p>
             </div>
 
             {/* Solde TVA */}
@@ -487,21 +487,19 @@ export default function PeriodStats({ companyId }: PeriodStatsProps) {
             `}>
               <div className="flex items-center gap-2">
                 <span className={`
-                  inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border
-                  ${stats.soldeTva >= 0
-                    ? "border-cyan-500/20 bg-cyan-500/10 text-cyan-400"
-                    : "border-violet-500/20 bg-violet-500/10 text-violet-400"}
+                  ky-stat-icon
+                  ${stats.soldeTva >= 0 ? "text-cyan-300" : "text-violet-300"}
                 `}>
                   <ReceiptIcon />
                 </span>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 leading-tight">
+                <p className="ky-stat-label">
                   {stats.soldeTva >= 0 ? "TVA estimée à payer" : "Crédit TVA estimé"}
                 </p>
               </div>
-              <p className={`font-display text-2xl font-bold tabular-nums leading-none ${stats.soldeTva >= 0 ? "text-cyan-400" : "text-violet-400"}`}>
+              <p className={`font-display text-2xl font-semibold tabular-nums leading-none ${stats.soldeTva >= 0 ? "text-cyan-400" : "text-violet-400"}`}>
                 {fmt(Math.abs(stats.soldeTva))}
               </p>
-              <div className="flex flex-col items-start gap-1 border-t border-neutral-800/60 pt-2 text-[10px] text-neutral-400 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+              <div className="flex flex-col items-start gap-1 border-t border-neutral-800/60 pt-2 text-xs text-neutral-400 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
                 <span>Collectée <span className="text-neutral-200 tabular-nums">{fmt(stats.tvaCollectee)}</span></span>
                 <span>Déductible <span className="text-neutral-200 tabular-nums">{fmt(stats.tvaDeductible)}</span></span>
               </div>
@@ -516,21 +514,19 @@ export default function PeriodStats({ companyId }: PeriodStatsProps) {
             `}>
               <div className="flex items-center gap-2">
                 <span className={`
-                  inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border
-                  ${stats.resultatNet >= 0
-                    ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
-                    : "border-red-500/20 bg-red-500/10 text-red-400"}
+                  ky-stat-icon
+                  ${stats.resultatNet >= 0 ? "text-emerald-300" : "text-red-300"}
                 `}>
                   <TrendIcon />
                 </span>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 leading-tight">
+                <p className="ky-stat-label">
                   Solde estimé (flux)
                 </p>
               </div>
-              <p className={`font-display text-2xl font-bold tabular-nums leading-none ${stats.resultatNet >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+              <p className={`font-display text-2xl font-semibold tabular-nums leading-none ${stats.resultatNet >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                 {fmt(stats.resultatNet)}
               </p>
-              <p className="text-[10px] text-neutral-400">Achats et ventes de la période, frais inclus · pas un bénéfice comptable</p>
+              <p className="text-xs text-neutral-400">Achats et ventes de la période, frais inclus · pas un bénéfice comptable</p>
             </div>
 
           </div>
@@ -605,7 +601,7 @@ export default function PeriodStats({ companyId }: PeriodStatsProps) {
           </div>
 
           {/* Disclaimer */}
-          <p className="text-center text-[10px] text-neutral-400">
+          <p className="text-center text-xs text-neutral-400">
             Montants estimatifs basés sur les achats et ventes enregistrés dans Kyrivo. Non certifiés comptablement.
           </p>
         </div>

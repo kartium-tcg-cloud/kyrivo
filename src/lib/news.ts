@@ -64,8 +64,20 @@ export const onboardingGuide: NewsArticle = {
   eyebrow: "Guide pas à pas",
 };
 
+export const visualRefreshNews: NewsArticle = {
+  slug: "refonte-visuelle",
+  href: "/nouveautes/refonte-visuelle",
+  category: "Mises à jour",
+  title: "Kyrivo fait peau neuve",
+  summary: "Une interface modernisée, une navigation plus fluide sur ordinateur et mobile, un accès plus discret à l’import Vinted et quelques corrections de bugs d’affichage.",
+  dateISO: "2026-12-08",
+  dateLabel: "8 décembre 2026",
+  eyebrow: "Mise à jour visuelle",
+};
+
 /** Articles publics : ajouter une entrée ici pour qu'elle apparaisse dans Nouveautés. */
 export const newsArticles: NewsArticle[] = [
+  visualRefreshNews,
   {
     slug: "cotisations-sociales",
     href: "/nouveautes/cotisations-sociales",

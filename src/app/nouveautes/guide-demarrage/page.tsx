@@ -524,7 +524,7 @@ export default function GuideDemarragePage() {
       </header>
 
       <div id="etapes" className="grid scroll-mt-10 items-start gap-8 lg:grid-cols-[245px_minmax(0,1fr)] lg:gap-10">
-        <nav aria-label="Sommaire du tutoriel" className="rounded-2xl border border-neutral-800 bg-neutral-900/55 p-5 lg:sticky lg:top-8">
+        <nav aria-label="Sommaire du tutoriel" className="rounded-2xl border border-neutral-800 bg-neutral-900/55 p-5 lg:sticky lg:top-[calc(var(--ky-header-height)+1rem)]">
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-neutral-400">Dans ce tutoriel</p>
           <ol className="space-y-1">
             {ITEMS.map((item, index) => (
